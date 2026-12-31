@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bellakófono">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1c2a4a">
+  <title>Bellakófono</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="player">
+    <header class="titlebar">
+      <span class="winbtn" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1.5a4.500 4.500 0 1 0 .01 0zM4.600 3.800 9 6 4.600 8.200z" fill-rule="evenodd"/></svg></span>
+      <span class="grip"></span><h1>BELLAKÓFONO</h1><span class="grip"></span>
+      <span class="winbtn" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 8h8v2H2z"/></svg></span>
+      <span class="winbtn" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 2h8v8H2zm1.500 2.500v4h5v-4z" fill-rule="evenodd"/></svg></span>
+    </header>
+
+    <nav class="menu">
+      <button type="button" id="m-devices"><u>D</u>ispositivos</button>
+      <button type="button" id="m-help"><u>A</u>yuda</button>
+      <button type="button" id="m-logout" hidden><u>S</u>alir</button>
+    </nav>
+
+    <div class="deck">
+      <section class="screen" aria-label="Pantalla">
+        <div class="screen-top">
+          <span id="state-icon" aria-hidden="true">■</span>
+          <span id="time" role="timer" aria-label="Tiempo">0:00</span>
+          <canvas id="eq" width="192" height="80" aria-hidden="true"></canvas>
+        </div>
+        <div class="chips">
+          <span id="c-shuffle">ALEAT</span>
+          <span id="c-repeat">REPETIR</span>
+          <span id="duration">-:--</span>
+        </div>
+        <div class="marquee"><span id="title">BELLAKÓFONO</span></div>
+      </section>
+      <div class="side">
+        <div class="mode">
+          <button type="button" class="oval" id="b-shuffle" aria-pressed="false" aria-label="Aleatorio" disabled><svg viewBox="0 0 24 24"><path d="M3 7h3.500c5 0 6 10 11 10H20M3 17h3.500c5 0 6-10 11-10H20M17.500 4.500 20 7l-2.500 2.500M17.500 14.500 20 17l-2.500 2.500"/></svg></button>
+          <i class="led" aria-hidden="true"></i>
+        </div>
+        <div class="mode">
+          <button type="button" class="oval" id="b-repeat" aria-pressed="false" aria-label="Repetir" disabled><svg viewBox="0 0 24 24"><path d="M5 12V10a3 3 0 0 1 3-3h11M16 4l3 3-3 3M19 12v2a3 3 0 0 1-3 3H5M8 14l-3 3 3 3"/></svg><b aria-hidden="true">1</b></button>
+          <i class="led" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice" id="notice" role="alert" hidden>
+      <p id="notice-text"></p>
+      <div id="notice-actions"></div>
+    </div>
+
+    <section id="login" hidden>
+      <button type="button" class="pill big" id="b-login">Conectar con Spotify</button>
+      <details id="paste">
+        <summary>¿El inicio de sesión se abrió fuera de la app?</summary>
+        <p>Copia el enlace que te aparece allí y pégalo aquí.</p>
+        <input id="paste-input" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Enlace de acceso">
+        <button type="button" class="pill" id="b-paste">Usar enlace</button>
+      </details>
+    </section>
+
+    <section id="handoff" hidden>
+      <p>Spotify te devolvió a este navegador, pero empezaste en otra parte (normalmente, el icono de la pantalla de inicio).</p>
+      <button type="button" class="pill big" id="b-copy">Copiar enlace de acceso</button>
+      <p>Luego abre Bellakófono desde su icono y pégalo en «¿El inicio de sesión se abrió fuera de la app?».</p>
+    </section>
+
+    <section id="controls" hidden>
+      <div class="slider" id="seek" role="slider" tabindex="0" aria-label="Progreso"><div class="fill"></div><div class="knob"></div></div>
+
+      <div class="transport">
+        <button type="button" class="round" id="b-prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M11 12l9-6v12zM2 12l9-6v12z"/></svg></button>
+        <button type="button" class="round play" id="b-play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+        <button type="button" class="round" id="b-pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button>
+        <button type="button" class="round" id="b-stop" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button>
+        <button type="button" class="round" id="b-next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M13 12L4 18V6zM22 12l-9 6V6z"/></svg></button>
+      </div>
+
+      <div class="volume" id="volume-row" hidden>
+        <svg viewBox="0 0 24 24" role="img" aria-label="Volumen"><path d="M3 9h4l5-4v14l-5-4H3zM15.500 8.500a5 5 0 0 1 0 7M18 6a8.500 8.500 0 0 1 0 12"/></svg>
+        <div class="slider" id="vol" role="slider" tabindex="0" aria-label="Volumen"><div class="fill"></div><div class="knob"></div></div>
+      </div>
+      <p class="hint" id="volume-hint" hidden>Este dispositivo no permite cambiar el volumen desde aquí. Usa sus botones.</p>
+    </section>
+
+    <section class="panel" id="devices-panel" hidden>
+      <h2>Dispositivos</h2>
+      <ul id="device-list"></ul>
+    </section>
+
+    <section class="panel" id="help-panel" hidden>
+      <h2>Ayuda</h2>
+      <p>Bellakófono es un mando a distancia: la música suena en la app de Spotify. Ábrela, pon algo y vuelve aquí.</p>
+      <p>Si no aparece tu dispositivo, abre Spotify en él y reproduce unos segundos.</p>
+      <p>Spotify pide volver a iniciar sesión cada 6 meses.</p>
+      <p><b>Instalar:</b> iPhone o iPad: Compartir y «Añadir a pantalla de inicio». Android: menú de Chrome y «Instalar app» o «Añadir a pantalla principal». Mac: en Safari, Archivo y «Añadir al Dock». Windows: en Chrome o Edge, el icono de instalar de la barra de direcciones.</p>
+    </section>
+
+    <footer>
+      <span class="mark" aria-hidden="true"></span>
+      <span id="device-name">Sin dispositivo</span>
+      <a id="open-spotify" href="https://open.spotify.com" target="_blank" rel="noopener">ABRIR SPOTIFY</a>
+    </footer>
+  </main>
+  <p class="credit">Música y datos proporcionados por Spotify</p>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
