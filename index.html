@@ -36,11 +36,12 @@
         <div class="screen-top">
           <span id="state-icon" aria-hidden="true">■</span>
           <span id="time" role="timer" aria-label="Tiempo">0:00</span>
-          <canvas id="eq" width="192" height="80" aria-hidden="true"></canvas>
+          <button type="button" id="b-tap" aria-label="Marcar el compás"><canvas id="eq" width="192" height="80" aria-hidden="true"></canvas></button>
         </div>
         <div class="chips">
           <span id="c-shuffle">ALEAT</span>
           <span id="c-repeat">REPETIR</span>
+          <span id="c-bpm" hidden></span>
           <span id="duration">-:--</span>
         </div>
         <div class="marquee"><span id="title">BELLAKÓFONO</span></div>
@@ -105,6 +106,7 @@
       <h2>Ayuda</h2>
       <p>Bellakófono es un mando a distancia: la música suena en la app de Spotify. Ábrela, pon algo y vuelve aquí.</p>
       <p>Si no aparece tu dispositivo, abre Spotify en él y reproduce unos segundos.</p>
+      <p>Las ondas son de adorno. Para que lleven el compás, tócalas al ritmo tres veces o más.</p>
       <p>Spotify pide volver a iniciar sesión cada 6 meses.</p>
       <p><b>Instalar:</b> iPhone o iPad: Compartir y «Añadir a pantalla de inicio». Android: menú de Chrome y «Instalar app» o «Añadir a pantalla principal». Mac: en Safari, Archivo y «Añadir al Dock». Windows: en Chrome o Edge, el icono de instalar de la barra de direcciones.</p>
     </section>

@@ -1,5 +1,6 @@
 import { createSpotify } from './spotify.js';
 import { CLIENT_ID } from './config.js';
+import { DEFAULT_BPM, addTap, tempo, levelsAt } from './beat.js';
 
 const $ = (id) => document.getElementById(id);
 const redirectUri = new URL('./', location.href).href;
@@ -199,7 +200,7 @@ function render() {
   const shuffle = Boolean(playback?.shuffle_state);
   $('c-shuffle').classList.toggle('on', shuffle);
   $('c-repeat').classList.toggle('on', repeat !== 'off');
-  $('c-repeat').textContent = repeat === 'track' ? 'REPETIR 1' : 'REPETIR';
+  $('c-repeat').textContent = repeat === 'track' ? 'REP 1' : 'REPETIR';
   $('b-repeat').dataset.mode = repeat;
   $('b-shuffle').setAttribute('aria-pressed', shuffle);
   $('b-repeat').setAttribute('aria-pressed', repeat !== 'off');
@@ -408,20 +409,42 @@ const paintbrush = canvas.getContext('2d');
 const levels = new Array(12).fill(0);
 const peaks = new Array(12).fill(0);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let beat = 0;
+let lastDraw = 0;
+
+// Compás marcado a mano, recordado por canción mientras la página esté abierta.
+const marked = new Map();
+let taps = [];
+let tappedTrack = null;
+
+$('b-tap').addEventListener('pointerdown', () => {
+  const track = playback?.item?.uri ?? playback?.item?.name;
+  if (!track) return;
+  if (track !== tappedTrack) taps = [];
+  tappedTrack = track;
+  taps = addTap(taps, performance.now());
+  const bpm = tempo(taps);
+  // El último toque fija dónde cae el golpe.
+  if (bpm) marked.set(track, { bpm, anchor: progress() });
+});
 
 function drawEq(time) {
   requestAnimationFrame(drawEq);
-  if (time - beat < 90) return;
-  beat = time;
+  if (time - lastDraw < 50) return;
+  lastDraw = time;
   const moving = playback?.is_playing && !calm.matches;
+  const mine = marked.get(playback?.item?.uri ?? playback?.item?.name);
+  $('c-bpm').hidden = !mine;
+  if (mine) $('c-bpm').textContent = `${mine.bpm} BPM`;
+  const beats = (progress() - (mine?.anchor ?? 0)) / (60000 / (mine?.bpm ?? DEFAULT_BPM));
+  const targets = moving ? levelsAt(beats, levels.length) : [];
   paintbrush.clearRect(0, 0, canvas.width, canvas.height);
   paintbrush.fillStyle = '#ffffff2e';
   for (let y = 2; y < 80; y += 6) for (let x = 6; x < 192; x += 16) paintbrush.fillRect(x, y, 2, 2);
   paintbrush.fillStyle = '#eef4ff';
   levels.forEach((level, i) => {
-    const target = moving ? 0.1 + Math.random() * 0.9 * (1 - i / 24) : 0;
-    levels[i] = level + (target - level) * 0.55;
+    const target = targets[i] ?? 0;
+    // Sube de golpe y cae suave, como un vúmetro.
+    levels[i] = level + (target - level) * (target > level ? 0.85 : 0.4);
     peaks[i] = Math.max(levels[i], peaks[i] - 0.05);
     const blocks = Math.round(levels[i] * 12);
     for (let b = 0; b <= blocks; b++) paintbrush.fillRect(i * 16, 76 - b * 6, 14, 4);
